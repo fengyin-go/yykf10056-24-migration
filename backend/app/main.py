@@ -9,7 +9,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import ROUTERS
+from app.routers import business, resource
+from app.cutover.router import legacy_router as cutover_legacy_router
+from app.cutover.router import router as cutover_router
 from app.store import store
 
 app = FastAPI(title="农田托管调度台", version="1.0.0")
@@ -34,7 +36,10 @@ def overview() -> dict[str, object]:
     return store.overview()
 
 
-# 资源路由含 /api/{module}，必须放在 health / overview 之后注册，
-# 否则固定路径会被动态路径抢先匹配。
-for module in ROUTERS:
-    app.include_router(module.router)
+# 固定前缀/跨模块/切换域路由必须先于 /api/{module}/{entry_id} 动态资源路由注册，
+# 否则两段式固定路径（如 /api/business/change-hold-plan、/api/cutover/status）
+# 会被动态路由按 entry_id:int 抢先匹配成 422。
+app.include_router(cutover_router)
+app.include_router(cutover_legacy_router)
+app.include_router(business.router)
+app.include_router(resource.router)

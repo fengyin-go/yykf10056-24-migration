@@ -364,6 +364,7 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
   '负责人': '收获安排样例3',
   '生效版本': '收获安排样例3',
   '备注说明': '收获安排样例3'}],
+    "weighing": [],
     "drying": [{'id': 1,
   'status': '草稿',
   'pending': True,
